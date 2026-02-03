@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}预警中心{% endblock %}
+{% block page_title %}预警中心{% endblock %}
+{% block breadcrumb %}首页 / 预警中心{% endblock %}
+
+{% set active_nav = 'alarms' %}
+
+{% block content %}
+  <section class="panel">
+    <div class="panel-header">
+      <h2>预警报告列表</h2>
+      <button id="btnAlarmListToggle" class="icon-btn secondary" type="button" aria-expanded="true" aria-controls="alarmListBody">▾</button>
+    </div>
+    <div id="alarmListBody">
+      <p class="hint">
+        基于规格限（USL/LSL）与预测值生成的预警报告（超差 B + 波动大 A）。规格文件：
+        <code id="specPath" class="code">-</code>
+      </p>
+      <div class="table-wrap">
+        <table id="alarmTable">
+          <thead>
+            <tr>
+              <th>id</th>
+              <th>created_at</th>
+              <th>source_csv</th>
+              <th>model</th>
+              <th>feature</th>
+            <th>LSL</th>
+            <th>USL</th>
+            <th>alarms</th>
+            <th>actions</th>
+            <th>参考点</th>
+          </tr>
+        </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="detailPanel" style="display:none">
+    <div class="row">
+      <div class="field full">
+        <label>当前报告</label>
+        <div id="detailTitle" class="hint">-</div>
+      </div>
+      <div class="actions">
+        <button id="btnDownloadReport" class="secondary" type="button" disabled>下载预警报告 CSV</button>
+        <button
+          id="btnDetailToggle"
+          class="icon-btn secondary"
+          type="button"
+          aria-expanded="true"
+          aria-controls="detailBody"
+        >
+          ▾
+        </button>
+      </div>
+    </div>
+
+    <div id="detailBody">
+      <h2>参考点面板（最近20条实测）</h2>
+      <div id="alarmRefPoints" class="hint" style="display: none; margin-top: 8px;"></div>
+      <div id="alarmRefPanel" class="ref-panel" style="display: none; margin-top: 10px;"></div>
+
+      <h2>评估指标（基于预测值 vs 真实值的超限判定）</h2>
+      <div id="confusionStats" class="stats"></div>
+
+      <h2>预警点列表</h2>
+      <div class="row">
+        <div class="field small">
+          <label>筛选</label>
+          <select id="kind">
+            <option value="all">全部（超差/漏报/波动大）</option>
+            <option value="pred">仅预测超差（TP/FP）</option>
+            <option value="miss">仅漏报（FN）</option>
+          </select>
+        </div>
+        <div class="field small">
+          <label>base_status（多选）</label>
+          <details id="baseStatusBox" class="multi-select">
+            <summary><span id="baseStatusSummary">全部</span></summary>
+            <div class="multi-select-menu">
+              <label class="multi-select-opt"><input type="checkbox" value="BC_*" data-role="base-status" /> BC_*（B+C：超限 + 历史最差）</label>
+              <label class="multi-select-opt"><input type="checkbox" value="AC" data-role="base-status" /> AC（A+C）</label>
+              <label class="multi-select-opt"><input type="checkbox" value="AD" data-role="base-status" /> AD（A+D）</label>
+              <label class="multi-select-opt"><input type="checkbox" value="AE" data-role="base-status" /> AE（A+E）</label>
+              <label class="multi-select-opt"><input type="checkbox" value="MISS_*" data-role="base-status" /> MISS_*（漏报）</label>
+            </div>
+          </details>
+        </div>
+        <div class="field small">
+          <label>页码（每页20条）</label>
+          <input id="page" value="1" />
+        </div>
+        <div class="field small">
+          <label>总页数</label>
+          <input id="pageTotal" value="-" disabled />
+        </div>
+        <div class="actions">
+          <button id="btnPrevPage" class="secondary" disabled>上一页</button>
+          <button id="btnNextPage" class="secondary" disabled>下一页</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="eventTable">
+          <thead>
+            <tr>
+              <th>idx</th>
+              <th>step</th>
+              <th>ts</th>
+              <th>predicted</th>
+              <th>true</th>
+              <th>label</th>
+              <th>base_status</th>
+              <th>LSL</th>
+              <th>USL</th>
+              <th>PVI</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="hint">
+        label：TP/FP/FN/A/D；base_status：HIGH/LOW（超差B）、A（波动大A）、D（连续变差D）、MISS_*（漏报FN）；step：多步模型第k步；A/D：是否触发规则A/规则D。
+      </p>
+      <p class="hint">
+        新增规则：C=历史最差（当前点超过前N点最大/最小）；E=突变（当前点相对前N点均值偏移超过(USL-LSL)/3）。
+      </p>
+    </div>
+  </section>
+
+  <script src="{{ url_for('static', filename='alarms.js') }}"></script>
+{% endblock %}

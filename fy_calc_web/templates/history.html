@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}数值操作 - 历史记录{% endblock %}
+{% block page_title %}数值操作 - 历史记录{% endblock %}
+{% block breadcrumb %}首页 / 数值操作 / 历史记录{% endblock %}
+
+{% set active_nav = 'history' %}
+
+{% block content %}
+  <section class="panel">
+    <div class="panel-header">
+      <h2>计算历史（最近 30 次）</h2>
+      <button
+        id="btnRunsToggle"
+        class="icon-btn secondary"
+        type="button"
+        aria-expanded="true"
+        aria-controls="runsSectionBody"
+      >
+        &#x25BE;
+      </button>
+    </div>
+    <div id="runsSectionBody">
+      <div class="table-wrap">
+        <table id="runsTable">
+          <thead>
+            <tr>
+              <th>runId</th>
+              <th>时间</th>
+              <th>定义</th>
+              <th>样本数</th>
+              <th>均值</th>
+              <th>标准差</th>
+              <th>合格率(±limit)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="hint">点击某一行，可在下方查看该次计算的新列随 PVI 的变化。</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <h2>明细预览</h2>
+      <button
+        id="btnPreviewToggle"
+        class="icon-btn secondary"
+        type="button"
+        aria-expanded="true"
+        aria-controls="previewSectionBody"
+      >
+        &#x25BE;
+      </button>
+    </div>
+    <div id="previewSectionBody">
+      <div class="table-wrap">
+        <table id="runPreviewTable">
+          <thead>
+            <tr>
+              <th>PVI</th>
+              <th>结果</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <script src="{{ url_for('static', filename='history.js') }}"></script>
+{% endblock %}

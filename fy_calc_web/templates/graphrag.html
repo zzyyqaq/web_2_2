@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}123{% endblock %}
+{% block page_title %}123{% endblock %}
+{% block breadcrumb %}首页 / 123{% endblock %}
+
+{% set active_nav = 'graphrag' %}
+
+{% block content %}
+  <section class="panel">
+    <h2>输入</h2>
+    <div class="row">
+      <div class="field">
+        <label>异常测点列（Feature）</label>
+        <input id="feature" list="cols" placeholder="例如：01008XL[X]" />
+        <datalist id="cols"></datalist>
+      </div>
+      <div class="field small">
+        <label>PVI（可选，用于定位某一台车）</label>
+        <input id="pvi" placeholder="例如：254033252" />
+      </div>
+      <div class="field small">
+        <label>阈值 limit（可选）</label>
+        <input id="limit" value="1.5" />
+      </div>
+      <div class="actions">
+        <button id="btnAnalyze">分析邻域</button>
+        <button id="btnExport" class="secondary">导出 nodes.csv/edges.csv</button>
+      </div>
+    </div>
+    <p class="hint">邻域定义：同一测点（point）不同方向 + 同一工位/段（station）内相近点（按当前 PVI 的 z-score 选 TopK）。</p>
+  </section>
+
+  <section class="panel">
+    <h2>中心点</h2>
+    <div id="center" class="stats"></div>
+  </section>
+
+  <section class="panel">
+    <h2>邻域列表</h2>
+    <div class="table-wrap">
+      <table id="neighborsTable">
+        <thead>
+          <tr>
+            <th>relation</th>
+            <th>feature</th>
+            <th>value</th>
+            <th>zscore</th>
+            <th>missing</th>
+            <th>violation</th>
+            <th>point</th>
+            <th>station</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="hint">这是 GraphRAG 的第一步：用图结构把“可能相关的点”筛出来，后续再结合文档/规则做解释与建议。</p>
+  </section>
+
+  <section class="panel">
+    <h2>入图 Schema（最小）</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>文件</th><th>字段</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code class="code">nodes.csv</code></td><td><code class="code">id,type,name,text,dataset,attrs_json</code></td><td>节点：dataset/station/point/feature/spec</td></tr>
+          <tr><td><code class="code">edges.csv</code></td><td><code class="code">source,target,type,dataset,attrs_json</code></td><td>边：station_has_point/point_has_feature/feature_has_spec/dataset_has_feature</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <script src="{{ url_for('static', filename='graphrag.js') }}"></script>
+{% endblock %}

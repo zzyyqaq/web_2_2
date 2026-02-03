@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}模型预测 - LSTM{% endblock %}
+{% block page_title %}模型预测 - LSTM{% endblock %}
+{% block breadcrumb %}首页 / 模型预测 / LSTM{% endblock %}
+
+{% set active_nav = 'lstm' %}
+
+{% block content %}
+  <section class="panel">
+    <div class="row">
+      <div class="field">
+        <label>LSTM 结果文件（来自工程根目录 `LSTM/*.csv`）</label>
+        <select id="lstmFile"></select>
+      </div>
+      <div class="field">
+        <label>LSTM 结果图（来自工程根目录 `LSTM/*.png`）</label>
+        <select id="lstmImage"></select>
+      </div>
+      <div class="field small">
+        <label>公差/控制线（±）</label>
+        <input id="limit" value="1.5" />
+      </div>
+      <div class="field small">
+        <label>预览行数</label>
+        <input id="previewN" value="200" />
+      </div>
+      <div class="field small">
+        <label>预览起始行</label>
+        <input id="offset" value="0" />
+      </div>
+      <div class="actions">
+        <button id="btnLoad">加载</button>
+      </div>
+    </div>
+    <p class="hint">要求 CSV 包含列：<code class="code">timestamp,true_value,predicted_value</code>（会额外计算 <code class="code">error=pred-true</code>）。</p>
+  </section>
+
+  <section class="panel">
+    <h2>结果图（与 `LSTM` 文件夹一致）</h2>
+    <div class="table-wrap" style="padding: 12px">
+      <img id="resultImg" alt="LSTM result" style="max-width: 100%; height: auto; display: block" />
+    </div>
+    <p class="hint">如果图片无法加载，说明当前网络/浏览器无法访问本地文件；请确认已启动 `fy_calc_web` 服务。</p>
+  </section>
+
+  <section class="panel">
+    <h2>趋势预测（EMA Trend + LSTM）</h2>
+    <div class="row">
+      <div class="field">
+        <label>趋势结果文件（来自 `LSTM_trend/*.csv`）</label>
+        <select id="trendFile"></select>
+      </div>
+      <div class="field">
+        <label>趋势结果图（来自 `LSTM_trend/*.png`）</label>
+        <select id="trendImage"></select>
+      </div>
+      <div class="actions">
+        <button id="btnLoadTrend" class="secondary">加载趋势结果</button>
+      </div>
+    </div>
+
+    <div class="table-wrap" style="padding: 12px; margin-top: 10px">
+      <img id="trendImg" alt="Trend result" style="max-width: 100%; height: auto; display: block" />
+    </div>
+
+    <div class="row" style="margin-top: 10px">
+      <div class="field full">
+        <h2 style="margin: 0 0 10px 0">趋势评估指标</h2>
+        <div id="trendStats" class="stats"></div>
+      </div>
+    </div>
+
+    <div class="table-wrap" style="margin-top: 10px">
+      <table id="trendTable">
+        <thead>
+          <tr></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="hint">趋势 CSV 需要包含：<code class="code">Date,Raw_Value,True_Trend,Pred_Trend</code>（网站会额外算 Error=Pred-True）。</p>
+  </section>
+
+  <section class="panel">
+    <h2>评估指标</h2>
+    <div id="stats" class="stats"></div>
+  </section>
+
+  <section class="panel">
+    <h2>可视化（预览区间）</h2>
+    <canvas id="chart" class="chart-canvas" width="1100" height="320"></canvas>
+    <p class="hint">蓝线：真实值；橙线：预测值；红虚线：±limit。</p>
+  </section>
+
+  <section class="panel">
+    <h2>预览数据</h2>
+    <div class="table-wrap">
+      <table id="previewTable">
+        <thead>
+          <tr></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <script src="{{ url_for('static', filename='lstm.js') }}"></script>
+{% endblock %}

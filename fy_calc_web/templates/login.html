@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>登录 - FY 管理系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    <style>
+      .login-wrap {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 18px;
+      }
+      .login-card {
+        width: min(420px, 100%);
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 18px;
+      }
+      .login-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .login-mark {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        color: #fff;
+      }
+      .login-title {
+        font-size: 16px;
+        font-weight: 800;
+        margin: 0;
+      }
+      .login-sub {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 2px;
+      }
+      .login-error {
+        margin-top: 10px;
+        padding: 10px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 60, 60, 0.25);
+        background: rgba(255, 60, 60, 0.06);
+        color: rgba(160, 30, 30, 0.95);
+        font-size: 13px;
+      }
+      .login-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="login-wrap">
+      <form class="login-card" method="post" action="{{ url_for('login_post') }}">
+        <div class="login-head">
+          <div class="login-mark">FY</div>
+          <div>
+            <div class="login-title">登录</div>
+            <div class="login-sub">请输入账号密码以继续</div>
+          </div>
+        </div>
+
+        <input type="hidden" name="next" value="{{ next or '' }}" />
+
+        <div class="row">
+          <div class="field full">
+            <label>用户名</label>
+            <input name="username" autocomplete="username" autofocus />
+          </div>
+        </div>
+        <div class="row">
+          <div class="field full">
+            <label>密码</label>
+            <input name="password" type="password" autocomplete="current-password" />
+          </div>
+        </div>
+
+        {% if error %}
+          <div class="login-error">{{ error }}</div>
+        {% endif %}
+
+        <div class="login-actions">
+          <button type="submit">登录</button>
+        </div>
+        <p class="hint">默认账号密码可通过环境变量 `FY_AUTH_USER` / `FY_AUTH_PASSWORD` 配置。</p>
+      </form>
+    </div>
+  </body>
+</html>
+

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{% block title %}FY 管理系统{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">FY</div>
+          <div class="brand-text">
+            <div class="brand-title">管理系统</div>
+            <div class="brand-sub">尺寸数据与运算</div>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <a class="nav-item {% if active_nav=='ops' %}active{% endif %}" href="{{ url_for('index') }}">
+            数值操作
+          </a>
+          <a class="nav-item {% if active_nav=='ingest' %}active{% endif %}" href="{{ url_for('ingest') }}">
+            数据接口
+          </a>
+          {% if not no_db_demo %}
+            <a class="nav-item {% if active_nav=='history' %}active{% endif %}" href="{{ url_for('history') }}">
+              数值操作 - 历史记录
+            </a>
+          {% endif %}
+          <a class="nav-item {% if active_nav=='infer' %}active{% endif %}" href="{{ url_for('infer') }}">
+            在线推理
+          </a>
+          <a class="nav-item {% if active_nav=='alarms' %}active{% endif %}" href="{{ url_for('alarms') }}">
+            预警中心
+          </a>
+        </nav>
+
+        <div class="sidebar-foot">
+          <div class="kv">
+            <div class="k">当前 CSV</div>
+            <div class="v"><code class="code">{{ csv_path }}</code></div>
+          </div>
+          <div class="kv">
+            <div class="k">数据目录</div>
+            <div class="v"><code class="code">*.csv</code></div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="topbar-left">
+            <div class="topbar-title">{% block page_title %}FY 管理系统{% endblock %}</div>
+            <div class="topbar-sub">
+              <span class="pill">数据源：<code class="code">{{ csv_path }}</code></span>
+            </div>
+          </div>
+          <div class="topbar-right">
+            {% if auth_enabled and logged_in_user %}
+              <span class="pill">用户：<code class="code">{{ logged_in_user }}</code></span>
+              <a class="btn secondary" href="{{ url_for('logout') }}">退出</a>
+            {% endif %}
+            <button class="btn secondary" type="button" onclick="location.reload()">刷新</button>
+          </div>
+        </header>
+
+        <div class="content">
+          <div class="breadcrumb">{% block breadcrumb %}首页{% endblock %}</div>
+          {% block content %}{% endblock %}
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

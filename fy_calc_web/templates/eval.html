@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}评估指标{% endblock %}
+{% block page_title %}评估指标{% endblock %}
+{% block breadcrumb %}首页 / 评估指标{% endblock %}
+
+{% set active_nav = 'eval' %}
+
+{% block content %}
+  <div id="evalMeta" data-csv="{{ eval_csv }}"></div>
+
+  <section class="panel">
+    <div class="panel-header">
+      <h2>固定评估配置</h2>
+    </div>
+    <div class="hint">
+      dataset=<code class="code">{{ eval_csv }}</code> |
+      spec=<code class="code">{{ spec_limits_path }}</code>
+    </div>
+    <div class="actions" style="margin-top: 10px">
+      <button id="btnRunEval">重新计算</button>
+      <a id="btnDownloadCsv" class="btn secondary" href="#" style="text-decoration: none">下载 CSV</a>
+    </div>
+    <div id="evalStatus" class="alert info" style="display: none"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <h2>6 模型汇总表</h2>
+    </div>
+    <div class="table-wrap">
+      <table id="evalTable">
+        <thead>
+          <tr id="evalHeadRow"></tr>
+        </thead>
+        <tbody id="evalBody"></tbody>
+      </table>
+    </div>
+    <p class="hint">
+      口径：step1=预测 t+1；overall(1-5)=把 step1..step5 展开汇总（5-step 才有意义；1-step 的 overall=step1）。
+      真异常/预测异常均按 LSL/USL 超限定义。
+    </p>
+  </section>
+
+  <script src="{{ url_for('static', filename='eval.js') }}"></script>
+{% endblock %}
+

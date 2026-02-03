@@ -1,0 +1,11 @@
+﻿*.pyc
+__pycache__/
+.venv/
+venv/
+env/
+.env
+uploads/
+LSTM_5step*_out/
+LSTM_5step_out/
+*.log
+.DS_Store

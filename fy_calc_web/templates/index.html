@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}数值操作{% endblock %}
+{% block page_title %}数值操作{% endblock %}
+{% block breadcrumb %}首页 / 数值操作{% endblock %}
+
+{% set active_nav = 'ops' %}
+
+{% block content %}
+  <section class="panel">
+    <div class="panel-header">
+      <h2>导入本地文件</h2>
+      <button
+        id="btnUploadToggle"
+        class="icon-btn secondary"
+        type="button"
+        aria-expanded="true"
+        aria-controls="uploadSectionBody"
+      >
+        &#x25BE;
+      </button>
+    </div>
+    <div id="uploadSectionBody">
+      <div class="row">
+        <div class="field full">
+          <label>选择文件（支持 `.csv` 直接导入，或 FY `.txt` 自动转为 CSV）</label>
+          <input id="uploadFile" type="file" accept=".csv,.txt" />
+        </div>
+        <div class="actions">
+          <button id="btnUpload" class="secondary" type="button">导入并切换</button>
+        </div>
+      </div>
+      <p class="hint">导入后的 CSV 会保存到工程目录下的 <code class="code">uploads/</code>，并自动切换为当前数据源。</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="row">
+      <div class="field small">
+        <label>数据文件</label>
+        <select id="csvFile"></select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>列 A</label>
+        <input id="colA" list="cols" placeholder="例如：01001YL[X]" />
+      </div>
+      <div class="field op">
+        <label>运算</label>
+        <select id="op">
+          <option value="sub">A - B</option>
+          <option value="add">A + B</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>列 B</label>
+        <input id="colB" list="cols" placeholder="例如：01005XL[Y]" />
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field full">
+        <label>自定义公式（可选，填写后忽略列 A/B，例如：01001YR[Z]+01005XL[Y]+04101ZL[X]）</label>
+        <input id="formula" placeholder="01001YR[Z]+01005XL[Y]+04101ZL[X]" />
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field full">
+        <label>冲孔计算公式（快速填充）</label>
+        <div id="punchCards" class="cards"></div>
+        <p class="hint">点击“套用”会把公式写入上方输入框；点击“套用并计算”会直接计算并更新可视化。</p>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field small">
+        <label>公差/控制线（±）</label>
+        <input id="limit" value="1.5" />
+      </div>
+      <div class="actions">
+        <button id="btnCompute">计算</button>
+        <button id="btnSave" class="secondary" disabled>保存到数据库</button>
+        <button id="btnDownload" class="secondary" disabled>下载结果 CSV</button>
+      </div>
+    </div>
+
+    <datalist id="cols"></datalist>
+  </section>
+
+  <section class="panel">
+    <h2>统计结果</h2>
+    <div id="stats" class="stats"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <h2>可视化（预览区间）</h2>
+      <button id="btnChartToggle" class="icon-btn secondary" type="button" aria-expanded="true" aria-controls="chartSectionBody">▾</button>
+    </div>
+    <div id="chartSectionBody">
+      <canvas id="chart" class="chart-canvas" width="1100" height="320"></canvas>
+      <p class="hint">蓝线：结果 R；红虚线：±limit；橙线：滚动均值（窗口 50）。</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <h2>公式模板库</h2>
+      <button id="btnTplToggle" class="icon-btn secondary" type="button" aria-expanded="true" aria-controls="tplSectionBody">▾</button>
+    </div>
+    <div id="tplSectionBody">
+      <div class="row">
+        <div class="field small">
+          <label>模板名</label>
+          <input id="tplName" placeholder="例如：冲孔公式-某版本" />
+        </div>
+        <div class="field full">
+          <label>公式</label>
+          <textarea id="tplFormula" rows="2" placeholder="例如：0.378*(16008SL[X]+16028SL[X])+0.122*(16008SR[X]+16028SR[X])-0.15"></textarea>
+        </div>
+        <div class="field full">
+          <label>说明（可选）</label>
+          <input id="tplDesc" placeholder="备注/适用车型/口径等" />
+        </div>
+        <div class="actions">
+          <button id="btnTplSave" type="button">新增模板</button>
+          <button id="btnTplFromCurrent" class="secondary" type="button">从当前公式保存</button>
+          <button id="btnTplCancel" class="secondary" type="button" disabled>取消编辑</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="tplTable">
+          <thead>
+            <tr>
+              <th>id</th>
+              <th>name</th>
+              <th>version</th>
+              <th>formula</th>
+              <th>updated_at</th>
+              <th>actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="hint">更新模板时，如果公式有变化会生成新版本（version+1），可在“版本”里查看历史。</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <h2>预览数据</h2>
+      <button id="btnPreviewToggle" class="icon-btn secondary" type="button" aria-expanded="true" aria-controls="previewSectionBody">▾</button>
+    </div>
+    <div id="previewSectionBody">
+      <div class="row">
+        <div class="field small">
+          <label>预览总数</label>
+          <input id="previewN" value="200" />
+        </div>
+        <div class="field small">
+          <label>预览起始行</label>
+          <input id="offset" value="0" />
+        </div>
+        <div class="field small">
+          <label>页码（每页 20 条）</label>
+          <input id="page" value="1" />
+        </div>
+        <div class="field small">
+          <label>总页数</label>
+          <input id="pageTotal" value="-" disabled />
+        </div>
+        <div class="actions">
+          <button id="btnPrevPage" class="secondary" disabled>上一页</button>
+          <button id="btnNextPage" class="secondary" disabled>下一页</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="previewTable">
+          <thead>
+            <tr></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <script src="{{ url_for('static', filename='main.js') }}"></script>
+{% endblock %}

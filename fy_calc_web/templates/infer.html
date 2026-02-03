@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}在线推理{% endblock %}
+{% block page_title %}在线推理{% endblock %}
+{% block breadcrumb %}首页 / 在线推理{% endblock %}
+
+{% set active_nav = 'infer' %}
+
+{% block content %}
+  <div
+    id="inferAlarmBar"
+    class="alert danger"
+    style="display: none; position: sticky; top: 10px; z-index: 20;"
+  >
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+      <strong id="inferAlarmBarTitle">超限预警</strong>
+      <button id="btnInferAlarmBarClose" class="secondary" type="button">关闭</button>
+    </div>
+    <div id="inferAlarmBarText" style="margin-top: 6px;"></div>
+    <div class="actions" style="margin-top: 10px; justify-content: flex-start;">
+      <button id="btnInferAlarmBarOpen" class="secondary" type="button">查看报告详情</button>
+      <button id="btnInferAlarmBarDownload" class="secondary" type="button">下载预警报告 CSV</button>
+    </div>
+  </div>
+
+  <section class="panel">
+    <div class="panel-header">
+      <h2>选择模型与数据</h2>
+      <button
+        id="btnInferInputToggle"
+        class="icon-btn secondary"
+        type="button"
+        aria-expanded="true"
+        aria-controls="inferInputBody"
+      >
+        &#x25BE;
+      </button>
+    </div>
+    <div id="inferInputBody">
+      <div class="row">
+        <div class="field">
+          <label>模型</label>
+          <select id="modelSelect"></select>
+        </div>
+        <div class="field">
+          <label>选择已有 CSV（可选）</label>
+          <select id="csvSelect"></select>
+        </div>
+        <div class="field">
+          <label>或上传文件（可选，优先于 CSV；支持 `.csv` 或 FY `.txt`）</label>
+          <input id="fileInput" type="file" accept=".csv,.txt" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field small">
+          <label>目标列（由模型决定）</label>
+          <input id="colInput" value="01008XL[X]" readonly />
+        </div>
+        <div class="field small">
+          <label>预览总数</label>
+          <input id="previewN" value="200" />
+        </div>
+        <div class="field small">
+          <label>预览起始行</label>
+          <input id="offset" value="0" />
+        </div>
+        <div class="field small">
+          <label>页码（每页 20 条）</label>
+          <input id="page" value="1" />
+        </div>
+        <div class="field small">
+          <label>总页数</label>
+          <input id="pageTotal" value="-" disabled />
+        </div>
+        <div class="actions">
+          <button id="btnRun">开始推理</button>
+          <button id="btnDownload" class="secondary" disabled>下载结果 CSV</button>
+          <button id="btnPrevPage" class="secondary" disabled>上一页</button>
+          <button id="btnNextPage" class="secondary" disabled>下一页</button>
+        </div>
+      </div>
+      <p class="hint">在线推理会使用项目目录下导出的模型文件夹（如 `LSTM_1step_sanitycheck_out/`、`LSTM_1step_01008XL_Y_out/`、`LSTM_5step_out/` 等）。</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <h2>指标</h2>
+      <button
+        id="btnInferStatsToggle"
+        class="icon-btn secondary"
+        type="button"
+        aria-expanded="true"
+        aria-controls="inferStatsBody"
+      >
+        &#x25BE;
+      </button>
+    </div>
+    <div id="inferStatsBody">
+      <div id="stats" class="stats"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <h2>预警</h2>
+      <button
+        id="btnInferAlarmToggle"
+        class="icon-btn secondary"
+        type="button"
+        aria-expanded="true"
+        aria-controls="inferAlarmBody"
+      >
+        &#x25BE;
+      </button>
+    </div>
+    <div id="inferAlarmBody">
+      <p id="alarmBox" class="alert info">推理完成后，将基于规格限（USL/LSL）与预测值生成预警报告。</p>
+      <div id="refPointsBox" class="hint" style="display: none; margin-top: 8px;"></div>
+      <div id="refPanelBox" class="ref-panel" style="display: none; margin-top: 10px;"></div>
+      <div class="actions">
+        <button id="btnOpenAlarms" class="secondary" type="button" disabled>打开预警中心</button>
+        <button id="btnDownloadAlarm" class="secondary" type="button" disabled>下载预警报告 CSV</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <h2>可视化（预览区间）</h2>
+      <button
+        id="btnInferChartToggle"
+        class="icon-btn secondary"
+        type="button"
+        aria-expanded="true"
+        aria-controls="inferChartBody"
+      >
+        &#x25BE;
+      </button>
+    </div>
+    <div id="inferChartBody">
+      <canvas id="chart" class="chart-canvas" width="1100" height="320"></canvas>
+      <p class="hint">蓝线：真值；橙线：预测值。</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <h2>预览数据</h2>
+      <button
+        id="btnInferPreviewToggle"
+        class="icon-btn secondary"
+        type="button"
+        aria-expanded="true"
+        aria-controls="inferPreviewBody"
+      >
+        &#x25BE;
+      </button>
+    </div>
+    <div id="inferPreviewBody">
+      <div class="table-wrap">
+        <table id="previewTable">
+          <thead>
+            <tr></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <script src="{{ url_for('static', filename='infer.js') }}"></script>
+{% endblock %}
